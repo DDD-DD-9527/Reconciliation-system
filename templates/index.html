@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>对账系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f0f8ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border: 1px solid #e9ecef;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 8px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.85;
+            font-weight: 300;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .upload-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.4em;
+            color: #1976d2;
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #1976d2;
+            font-weight: 400;
+        }
+
+        .upload-area {
+            border: 2px dashed #90caf9;
+            border-radius: 6px;
+            padding: 30px;
+            text-align: center;
+            background: #f3f9ff;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: #1976d2;
+            background: #e3f2fd;
+        }
+
+        .upload-area.dragover {
+            border-color: #1565c0;
+            background: #bbdefb;
+        }
+
+        .upload-area h3 {
+            color: #495057;
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+
+        .upload-area p {
+            color: #6c757d;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-btn {
+            background: #1976d2;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+            font-weight: 400;
+        }
+
+        .upload-btn:hover {
+            background: #1565c0;
+            transform: translateY(-1px);
+        }
+
+        .file-info {
+            margin-top: 12px;
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin: 40px 0;
+        }
+
+        .action-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-weight: 400;
+        }
+
+        .action-btn:hover {
+            background: #218838;
+            transform: translateY(-1px);
+        }
+
+        .action-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-section,
+        .data-info-section {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 24px;
+            margin: 24px 0;
+            border: 1px solid #e9ecef;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 16px;
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+
+        .info-label {
+            color: #6c757d;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+
+        .info-value {
+            color: #1976d2;
+            font-size: 1em;
+            font-weight: 500;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .status-item {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .status-item.clickable {
+            cursor: pointer;
+        }
+
+        .status-item.clickable:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(25, 118, 210, 0.15);
+            border-color: #1976d2;
+        }
+
+        .status-number {
+            font-size: 1.8em;
+            font-weight: 300;
+            color: #495057;
+            margin-bottom: 4px;
+        }
+
+        .status-label {
+            color: #6c757d;
+            font-size: 0.9em;
+            font-weight: 400;
+        }
+
+        /* 全局Toast提示样式 */
+        .toast-message {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            z-index: 9999;
+            padding: 16px 24px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            min-width: 300px;
+            max-width: 600px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            pointer-events: none;
+        }
+
+        .toast-message.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .toast-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .toast-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .toast-message .toast-icon {
+            font-size: 1.2em;
+            flex-shrink: 0;
+        }
+
+        .toast-message .toast-content {
+            flex: 1;
+            word-wrap: break-word;
+            line-height: 1.5;
+        }
+
+        /* 兼容旧的message样式（保留但隐藏） */
+        .message {
+            display: none !important;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #e9ecef;
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 12px 0;
+            display: none;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #6c757d;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .result-section {
+            margin-top: 24px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            display: none;
+            border: 1px solid #e9ecef;
+        }
+
+        .result-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 12px;
+            color: #2c3e50;
+        }
+
+        .result-summary p {
+            margin: 0;
+            padding: 6px 10px;
+            background: #eef4ff;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .download-btn {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 4px;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+            font-weight: 400;
+        }
+
+        .download-btn:hover {
+            background: #138496;
+            transform: translateY(-1px);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .status-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .header p {
+                font-size: 1em;
+            }
+        }
+
+        /* 微调细节 */
+        .upload-area h3 {
+            font-size: 1.1em;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+        }
+
+        /* 加载状态 */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* 成功状态 */
+        .success-state {
+            border-color: #28a745 !important;
+            background: #d4edda !important;
+        }
+
+        /* 错误状态 */
+        .error-state {
+            border-color: #dc3545 !important;
+            background: #f8d7da !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 全局Toast提示（固定在页面顶部） -->
+    <div class="toast-message" id="toast-message">
+        <span class="toast-icon" id="toast-icon"></span>
+        <span class="toast-content" id="toast-content"></span>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>📊 对账系统</h1>
+            <p>多平台数据对账与报表生成</p>
+        </div>
+
+        <div class="main-content">
+            <!-- 文件上传区域 -->
+            <div class="upload-section">
+                <h2 class="section-title">📁 文件上传</h2>
+
+                <!-- 胡磊系统文件上传 -->
+                <div class="upload-area" id="system1-upload">
+                    <h3>胡磊系统 Excel 文件</h3>
+                    <p>上传胡磊系统的订单数据文件</p>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="file" id="system1-file" class="file-input" accept=".xlsx,.xls"
+                            style="display: none;">
+                        <button class="upload-btn" onclick="document.getElementById('system1-file').click()">
+                            选择文件
+                        </button>
+                        <button class="action-btn" id="system1-import-btn" onclick="importFile('system1')" disabled>
+                            📤 导入数据
+                        </button>
+                    </div>
+                    <div class="file-info" id="system1-info" style="margin-top: 10px;"></div>
+                </div>
+
+                <!-- PMS系统文件上传 -->
+                <div class="upload-area" id="system2-upload">
+                    <h3>PMS系统 Excel 文件</h3>
+                    <p>上传 PMS系统的订单数据文件</p>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="file" id="system2-file" class="file-input" accept=".xlsx,.xls"
+                            style="display: none;">
+                        <button class="upload-btn" onclick="document.getElementById('system2-file').click()">
+                            选择文件
+                        </button>
+                        <button class="action-btn" id="system2-import-btn" onclick="importFile('system2')" disabled>
+                            📤 导入数据
+                        </button>
+                    </div>
+                    <div class="file-info" id="system2-info" style="margin-top: 10px;"></div>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="action-buttons">
+                <button class="action-btn" id="fetch-alipay-btn" onclick="fetchAlipayData()">
+                    🔄 手动拉取支付宝数据
+                </button>
+                <button class="action-btn" id="fetch-wechat-btn" onclick="fetchWechatData()">
+                    🔄 手动拉取微信数据
+                </button>
+                <button class="action-btn" onclick="startReconciliation()">
+                    ⚡ 开始对账
+                </button>
+            </div>
+
+            <!-- 数据更新时间信息 -->
+            <div class="data-info-section">
+                <h3 class="section-title">📅 数据更新信息</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">支付宝数据最新更新时间</div>
+                        <div class="info-value" id="alipay-last-update">暂无数据</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">微信数据最新更新时间</div>
+                        <div class="info-value" id="wechat-last-update">暂无数据</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">自动更新计划</div>
+                        <div class="info-value">每天中午12:00自动拉取昨日数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 对账数据 -->
+            <div class="data-info-section">
+                <h3 class="section-title">📊 对账数据</h3>
+                <div id="reconciliation-info">
+                    <div style="text-align: center; padding: 20px; color: #6c757d;">
+                        <p>暂无对账结果，请先执行对账操作</p>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 15px;">
+                    <button class="action-btn" id="export-reconciliation-btn" onclick="exportReconciliation()"
+                        style="display: none;">
+                        📥 导出对账结果Excel
+                    </button>
+                </div>
+            </div>
+
+            <!-- 进度条 -->
+            <div class="progress-bar" id="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <!-- 数据状态 -->
+            <div class="status-section">
+                <h3 class="section-title">📈 数据状态</h3>
+                <div class="status-grid">
+                    <div class="status-item clickable" onclick="window.location.href='/view/system1'">
+                        <div class="status-number" id="system1-count">0</div>
+                        <div class="status-label">胡磊系统记录</div>
+                        <div style="font-size: 0.8em; color: #6c757d; margin-top: 5px;">点击查看详情</div>
+                    </div>
+                    <div class="status-item clickable" onclick="window.location.href='/view/system2'">
+                        <div class="status-number" id="system2-count">0</div>
+                        <div class="status-label">PMS系统记录</div>
+                        <div style="font-size: 0.8em; color: #6c757d; margin-top: 5px;">点击查看详情</div>
+                    </div>
+                    <div class="status-item clickable" onclick="window.location.href='/view/alipay'">
+                        <div class="status-number" id="alipay-count">0</div>
+                        <div class="status-label">支付宝记录</div>
+                        <div style="font-size: 0.8em; color: #6c757d; margin-top: 5px;">点击查看详情</div>
+                    </div>
+                    <div class="status-item clickable" onclick="window.location.href='/view/wechat'">
+                        <div class="status-number" id="wechat-count">0</div>
+                        <div class="status-label">微信记录</div>
+                        <div style="font-size: 0.8em; color: #6c757d; margin-top: 5px;">点击查看详情</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 结果下载 -->
+            <div class="result-section" id="result-section">
+                <h3 class="section-title">📥 下载结果</h3>
+                <div id="download-links"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 文件上传处理
+        let selectedFiles = {
+            system1: null,
+            system2: null,
+            wechat: null
+        };
+
+        function setupFileUpload(inputId, infoId, fileType) {
+            const input = document.getElementById(inputId);
+            const info = document.getElementById(infoId);
+            const uploadArea = document.getElementById(fileType + '-upload');
+            const importBtn = document.getElementById(fileType + '-import-btn');
+
+            input.addEventListener('change', function (e) {
+                const file = e.target.files[0];
+                if (file) {
+                    selectedFiles[fileType] = file;
+                    info.textContent = `已选择: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+                    uploadArea.classList.remove('error-state');
+                    uploadArea.classList.add('success-state');
+                    importBtn.disabled = false;
+                } else {
+                    selectedFiles[fileType] = null;
+                    importBtn.disabled = true;
+                }
+            });
+        }
+
+        // 导入文件
+        function importFile(fileType) {
+            const file = selectedFiles[fileType];
+            if (!file) {
+                showMessage('请先选择文件', 'error');
+                return;
+            }
+            uploadFile(file, fileType);
+        }
+
+        // 上传文件到服务器
+        function uploadFile(file, fileType) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('file_type', fileType);
+
+            showProgress(true);
+
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    showMessage(data.message, data.success ? 'success' : 'error');
+                    if (data.success) {
+                        updateStatus();
+                        // 重置文件选择和按钮状态
+                        document.getElementById(fileType + '-file').value = '';
+                        document.getElementById(fileType + '-info').textContent = '';
+                        document.getElementById(fileType + '-import-btn').disabled = true;
+                        selectedFiles[fileType] = null;
+                        document.getElementById(fileType + '-upload').classList.remove('success-state');
+                    } else {
+                        document.getElementById(fileType + '-upload').classList.add('error-state');
+                    }
+                })
+                .catch(error => {
+                    showMessage('上传失败: ' + error.message, 'error');
+                    document.getElementById(fileType + '-upload').classList.add('error-state');
+                })
+                .finally(() => {
+                    showProgress(false);
+                });
+        }
+
+        // 轮询任务状态
+        function pollTaskStatus(taskId, btnId, originalText) {
+            const btn = document.getElementById(btnId);
+
+            fetch(`/fetch_status/${taskId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'running') {
+                        // 任务仍在运行，继续轮询
+                        setTimeout(() => pollTaskStatus(taskId, btnId, originalText), 2000);
+                    } else if (data.status === 'completed' || data.status === 'error') {
+                        // 任务完成
+                        showProgress(false);
+                        btn.disabled = false;
+                        btn.textContent = originalText;
+                        btn.style.opacity = '1';
+                        btn.style.cursor = 'pointer';
+
+                        // 显示结果
+                        showMessage(data.message, data.success ? 'success' : 'error');
+
+                        if (data.success) {
+                            updateStatus();
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('轮询错误:', error);
+                    // 继续轮询
+                    setTimeout(() => pollTaskStatus(taskId, btnId, originalText), 2000);
+                });
+        }
+
+        // 拉取支付宝数据（异步）
+        function fetchAlipayData() {
+            const btn = document.getElementById('fetch-alipay-btn');
+            const originalText = btn.textContent;
+
+            // 禁用按钮，显示加载状态
+            btn.disabled = true;
+            btn.textContent = '⏳ 正在拉取中（后台运行）...';
+            btn.style.opacity = '0.6';
+            btn.style.cursor = 'not-allowed';
+
+            showProgress(true);
+            showMessage('🔄 支付宝数据拉取任务已启动\n\n✅ 任务在后台运行，不会阻塞页面操作\n⏰ 正在轮询任务状态...', 'success');
+
+            fetch('/fetch_alipay', {
+                method: 'POST'
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.task_id) {
+                        // 启动成功，开始轮询
+                        showMessage(data.message, 'success');
+                        setTimeout(() => pollTaskStatus(data.task_id, 'fetch-alipay-btn', originalText), 2000);
+                    } else {
+                        // 启动失败
+                        showProgress(false);
+                        btn.disabled = false;
+                        btn.textContent = originalText;
+                        btn.style.opacity = '1';
+                        btn.style.cursor = 'pointer';
+                        showMessage(data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    showProgress(false);
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                    btn.style.opacity = '1';
+                    btn.style.cursor = 'pointer';
+                    showMessage('❌ 启动失败: ' + error.message, 'error');
+                });
+        }
+
+        // 拉取微信数据（异步）
+        function fetchWechatData() {
+            const btn = document.getElementById('fetch-wechat-btn');
+            const originalText = btn.textContent;
+
+            // 禁用按钮，显示加载状态
+            btn.disabled = true;
+            btn.textContent = '⏳ 正在拉取中（后台运行）...';
+            btn.style.opacity = '0.6';
+            btn.style.cursor = 'not-allowed';
+
+            showProgress(true);
+            showMessage('🔄 微信数据拉取任务已启动\n\n✅ 任务在后台运行，不会阻塞页面操作\n⏰ 正在轮询任务状态...', 'success');
+
+            fetch('/fetch_wechat', {
+                method: 'POST'
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.task_id) {
+                        // 启动成功，开始轮询
+                        showMessage(data.message, 'success');
+                        setTimeout(() => pollTaskStatus(data.task_id, 'fetch-wechat-btn', originalText), 2000);
+                    } else {
+                        // 启动失败
+                        showProgress(false);
+                        btn.disabled = false;
+                        btn.textContent = originalText;
+                        btn.style.opacity = '1';
+                        btn.style.cursor = 'pointer';
+                        showMessage(data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    showProgress(false);
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                    btn.style.opacity = '1';
+                    btn.style.cursor = 'pointer';
+                    showMessage('❌ 启动失败: ' + error.message, 'error');
+                });
+        }
+
+        // 开始对账
+        function startReconciliation() {
+            showProgress(true);
+
+            fetch('/reconcile', {
+                method: 'POST'
+            })
+                .then(response => response.json())
+                .then(data => {
+                    showMessage(data.message, data.success ? 'success' : 'error');
+                    if (data.success && data.data) {
+                        updateStatus();
+                        renderReconciliationResult(data.data);
+                    }
+                })
+                .catch(error => {
+                    showMessage('对账失败: ' + error.message, 'error');
+                })
+                .finally(() => {
+                    showProgress(false);
+                });
+        }
+
+        // 更新数据状态
+        function updateStatus() {
+            fetch('/status')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('system1-count').textContent = data.system1_count;
+                    document.getElementById('system2-count').textContent = data.system2_count;
+                    document.getElementById('alipay-count').textContent = data.alipay_count;
+                    document.getElementById('wechat-count').textContent = data.wechat_count;
+
+                    // 更新支付宝数据最后更新时间
+                    if (data.alipay_last_update) {
+                        document.getElementById('alipay-last-update').textContent = data.alipay_last_update;
+                    } else {
+                        document.getElementById('alipay-last-update').textContent = '暂无数据';
+                    }
+
+                    // 更新微信数据最后更新时间
+                    if (data.wechat_last_update) {
+                        document.getElementById('wechat-last-update').textContent = data.wechat_last_update;
+                    } else {
+                        document.getElementById('wechat-last-update').textContent = '暂无数据';
+                    }
+
+                    // 更新对账数据信息
+                    updateReconciliationInfo(data.reconciliation);
+                })
+                .catch(error => {
+                    console.error('获取状态失败:', error);
+                });
+        }
+
+        // 更新对账数据信息
+        function updateReconciliationInfo(reconciliation) {
+            const infoDiv = document.getElementById('reconciliation-info');
+            const exportBtn = document.getElementById('export-reconciliation-btn');
+
+            if (reconciliation && reconciliation.total_records > 0) {
+                const matchRate = reconciliation.match_rate || 0;
+                const processTime = reconciliation.process_time ? new Date(reconciliation.process_time).toLocaleString('zh-CN') : '未知时间';
+
+                infoDiv.innerHTML = `
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">总记录数</div>
+                            <div class="info-value">${reconciliation.total_records} 条</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">已匹配记录</div>
+                            <div class="info-value" style="color: #28a745;">${reconciliation.matched_records} 条</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">未匹配记录</div>
+                            <div class="info-value" style="color: #dc3545;">${reconciliation.unmatched_records} 条</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">匹配率</div>
+                            <div class="info-value" style="color: #1976d2; font-weight: 600;">${matchRate}%</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">对账时间</div>
+                            <div class="info-value">${processTime}</div>
+                        </div>
+                    </div>
+                `;
+                exportBtn.style.display = 'inline-block';
+                renderReconciliationResult(reconciliation);
+            } else {
+                infoDiv.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: #6c757d;">
+                        <p>暂无对账结果，请先执行对账操作</p>
+                    </div>
+                `;
+                exportBtn.style.display = 'none';
+            }
+        }
+
+        // 导出对账结果
+        function exportReconciliation() {
+            window.location.href = '/export_reconciliation';
+        }
+
+        // 显示对账结果面板
+        function renderReconciliationResult(data) {
+            if (!data) return;
+
+            const resultSection = document.getElementById('result-section');
+            const downloadLinks = document.getElementById('download-links');
+
+            const total = data.total ?? data.total_records ?? 0;
+            const matched = data.matched ?? data.matched_records ?? 0;
+            const unmatched = data.unmatched ?? data.unmatched_records ?? 0;
+            const matchRate = data.match_rate ?? data.matchRate ?? 0;
+            const downloadId = data.download_id ?? data.id ?? null;
+
+            const summaryHtml = `
+                <div class="result-summary">
+                    <p>总记录数: <strong>${total}</strong></p>
+                    <p>已匹配: <strong>${matched}</strong></p>
+                    <p>未匹配: <strong>${unmatched}</strong></p>
+                    <p>匹配率: <strong>${matchRate}%</strong></p>
+                </div>
+            `;
+
+            const downloadHtml = downloadId ? `
+                <a href="/download_reconciliation/${downloadId}" class="download-btn">
+                    📥 下载最新对账结果
+                </a>
+            ` : '';
+
+            downloadLinks.innerHTML = summaryHtml + downloadHtml;
+
+            resultSection.style.display = 'block';
+        }
+
+        // 显示全局Toast提示
+        function showMessage(message, type) {
+            const toastEl = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+            const toastContent = document.getElementById('toast-content');
+
+            // 设置图标
+            if (type === 'success') {
+                toastIcon.textContent = '✅';
+            } else {
+                toastIcon.textContent = '❌';
+            }
+
+            // 设置内容和样式（支持多行）
+            // 将换行符转换为<br>标签
+            const formattedMessage = message.replace(/\n/g, '<br>');
+            toastContent.innerHTML = formattedMessage;
+            toastEl.className = `toast-message ${type}`;
+
+            // 根据消息长度调整显示时间（长消息显示更久）
+            const lineCount = (message.match(/\n/g) || []).length + 1;
+            const displayTime = Math.min(3000 + lineCount * 500, 10000); // 最少3秒，最多10秒
+
+            // 触发显示动画
+            setTimeout(() => {
+                toastEl.classList.add('show');
+            }, 10);
+
+            // 自动隐藏
+            setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, displayTime);
+        }
+
+        // 显示/隐藏进度条
+        function showProgress(show) {
+            const progressBar = document.getElementById('progress-bar');
+            const progressFill = document.getElementById('progress-fill');
+
+            if (show) {
+                progressBar.style.display = 'block';
+                progressFill.style.width = '100%';
+            } else {
+                progressBar.style.display = 'none';
+                progressFill.style.width = '0%';
+            }
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function () {
+            setupFileUpload('system1-file', 'system1-info', 'system1');
+            setupFileUpload('system2-file', 'system2-info', 'system2');
+
+            updateStatus();
+        });
+    </script>
+</body>
+
+</html>
